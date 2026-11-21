@@ -13,7 +13,7 @@ function Zone.Current()
     if instanceType == "pvp" or instanceType == "arena" then return "battleground" end
     if instanceType == "party" or instanceType == "raid" or instanceType == "scenario" then return "instance" end
   end
-  if ns.Readable(GetZonePVPInfo()) == "sanctuary" then return "sanctuary" end
+  if ns.Readable(C_PvP.GetZonePVPInfo()) == "sanctuary" then return "sanctuary" end
   local mapID = ns.Readable(C_Map.GetBestMapForUnit("player"))
   if mapID and CAPITALS[mapID] then return "city" end
   return "world"
