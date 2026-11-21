@@ -28,3 +28,22 @@ T("every default sound is a built-in id", function(ns)
     if choice ~= "none" and not known[choice] then error("default for " .. case .. " is unknown: " .. choice) end
   end
 end)
+
+T("Repair puts missing game sounds back to the default", function(ns)
+  local available = { { id = "ping" }, { id = "toast" } }
+  local sounds = { a = "game:levelup", b = "game:ping", c = "my:bruh", d = "game:gone", e = "none" }
+  local defaults = { a = "game:toast", b = "game:toast", c = "game:toast", d = "game:alsogone", e = "game:ping" }
+  eq(ns.Sounds.Repair(sounds, defaults, available), true)
+  eq(sounds.a, "game:toast")
+  eq(sounds.b, "game:ping")
+  eq(sounds.c, "my:bruh")
+  eq(sounds.d, "none")
+  eq(sounds.e, "none")
+  eq(ns.Sounds.Repair(sounds, defaults, available), false)
+end)
+
+T("no built-in sound the Forever client lacks", function(ns)
+  for _, sound in ipairs(ns.Sounds.BuiltIn) do
+    if sound.id == "levelup" or sound.id == "questfailed" then error("still listed: " .. sound.id) end
+  end
+end)

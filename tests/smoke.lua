@@ -13,9 +13,13 @@ local function stub(kind)
   local object = { kind = kind, scripts = {}, events = {}, attributes = {}, shown = true }
   local numbers = {
     GetLeft = 10, GetBottom = 10, GetWidth = 100, GetHeight = 20, GetEffectiveScale = 1, GetStringWidth = 50,
+    GetStringHeight = 14,
   }
   return setmetatable(object, {
     __index = function(self, method)
+      -- Fields an addon stores on a frame start lowercase and are nil until set; only the
+      -- game's own methods (PascalCase) exist from the start.
+      if method:match("^%l") then return nil end
       if numbers[method] then return function() return numbers[method] end end
       if method == "SetScript" then return function(s, name, fn) s.scripts[name] = fn end end
       if method == "HookScript" then return function(s, name, fn) s.scripts[name] = fn end end
@@ -34,6 +38,8 @@ local function stub(kind)
           if method == "Show" then s.shown = true elseif method == "Hide" then s.shown = false end
         end
       end
+      if method == "SetHeight" then return function(s, h) rawset(s, "_height", h) end end
+      if method == "SetSize" then return function(s, w, h) rawset(s, "_height", h) end end
       if method == "SetShown" then return function(s, on) s.shown = on and true or false end end
       if method == "IsShown" or method == "IsVisible" then return function(s) return s.shown end end
       if method == "IsPlaying" or method == "GetChecked" then return function() return false end end
@@ -81,7 +87,7 @@ QuestDifficultyColors = {
 GetQuestDifficultyColor = function(level) return level > 30 and QuestDifficultyColors.verydifficult or QuestDifficultyColors.difficult end
 RAID_CLASS_COLORS = { ROGUE = { r = 1, g = .96, b = .41 } }
 IsInInstance = function() return false, "none" end
-GetZonePVPInfo = function() return "contested" end
+C_PvP = { GetZonePVPInfo = function() return "contested" end }
 C_Map = { GetBestMapForUnit = function() return 1413 end }
 C_Spell = { GetSpellName = function() return "Stealth" end }
 UnitGUID = function() return "Player-1-AAA" end
@@ -149,17 +155,35 @@ fire("PARTY_KILL", "Player-1-AAA", "Player-2-BBB")
 SlashCmdList.ICU("demo")
 check("demo rows", #ns.List.Rows() == 7)
 SlashCmdList.ICU("demo")
-SlashCmdList.ICU("teste red")
-SlashCmdList.ICU("teste kill3")
-SlashCmdList.ICU("sons")
+SlashCmdList.ICU("test red")
+SlashCmdList.ICU("test kill3")
+SlashCmdList.ICU("sounds")
 SlashCmdList.ICU("")
+for id, page in pairs(ns.Config.pages) do
+  if page.frame then check("page " .. id .. " has a height", (rawget(page.frame, "_height") or 0) > 0) end
+end
 for id, page in pairs(ns.Config.pages) do
   local frame = stub(id)
   page.build(frame)
   if frame.Refresh then frame:Refresh() end
 end
-ns.List.SetMoveMode(true)
-ns.List.SetMoveMode(false)
+ns.List.ShowDemo(true)
+ns.List.ApplyLayout()
+ns.List.ShowDemo(false)
+SlashCmdList.ICU("test killMulti")
+
+ns.Locale.Set("ptBR")
+check("ptBR active", ns.L["Enemies (%d)"] == "Inimigos (%d)")
+SlashCmdList.ICU("demo")
+SlashCmdList.ICU("demo")
+SlashCmdList.ICU("test kill2")
+SlashCmdList.ICU("test nothing")
+for id, page in pairs(ns.Config.pages) do
+  local frame = stub(id)
+  page.build(frame)
+  if frame.Refresh then frame:Refresh() end
+end
+ns.Menus.Open({ key = "Fetto Vandike", guild = "Bad Guild" }, stub("anchor"))
 
 print = _G.io.write
 io.write("smoke ok\n")

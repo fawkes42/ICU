@@ -1,37 +1,51 @@
 local _, ns = ...
-
-local CASES = {
-  { "grey", "|cff9d9d9dGrey|r" },
-  { "green", "|cff40c040Green|r" },
-  { "yellow", "|cffffff00Yellow|r" },
-  { "orange", "|cffff8040Orange|r" },
-  { "red", "|cffff2020Red / ??|r" },
-  { "blacklistPlayer", "Blacklisted player" },
-  { "blacklistGuild", "Blacklisted guild" },
-  { "targeting", "Targeting you" },
-  { "stealth", "Went into stealth" },
-}
+local L = ns.L
 
 local CHANNELS = { "Master", "SFX", "Music", "Ambience", "Dialog" }
+local LABEL_WIDTH = 200
+
+local function addCase(card, case, label, color, pickers)
+  local row = card:Row()
+  ns.Config.Text(row, label, 0, LABEL_WIDTH, color)
+  pickers[#pickers + 1] = ns.Config.SoundPicker(row, case, LABEL_WIDTH + 10)
+end
 
 ns.Config.AddPage("alerts", "Alerts", function(page)
-  ns.Config.Heading(page, "Sound when an enemy shows up, by level color or blacklist", 0)
+  local layout = ns.Config.Layout(page, L["Alerts"],
+    L["The sound that plays when an enemy shows up. Blacklists win over the level color."])
   local pickers = {}
-  for i, case in ipairs(CASES) do
-    pickers[#pickers + 1] = ns.Config.SoundPicker(page, case[1], case[2], -24 - (i - 1) * 30)
-  end
 
-  local y = -24 - #CASES * 30 - 10
-  ns.Config.Label(page, "Sound channel", 0, y - 4, 170)
-  local channel = CreateFrame("DropdownButton", nil, page, "WowStyle1DropdownTemplate")
-  channel:SetPoint("TOPLEFT", 180, y)
-  channel:SetWidth(180)
+  local byLevel = layout:Card(L["By level color"])
+  addCase(byLevel, "grey", L["Grey"], { .62, .62, .62 }, pickers)
+  addCase(byLevel, "green", L["Green"], { .25, .75, .25 }, pickers)
+  addCase(byLevel, "yellow", L["Yellow"], { 1, 1, 0 }, pickers)
+  addCase(byLevel, "orange", L["Orange"], { 1, .5, .25 }, pickers)
+  addCase(byLevel, "red", L["Red / ??"], { 1, .13, .13 }, pickers)
+  byLevel:Done()
+
+  local special = layout:Card(L["Special"])
+  addCase(special, "blacklistPlayer", L["Blacklisted player"], nil, pickers)
+  addCase(special, "blacklistGuild", L["Blacklisted guild"], nil, pickers)
+  addCase(special, "targeting", L["Targeting you"], nil, pickers)
+  addCase(special, "stealth", L["Went into stealth"], nil, pickers)
+  special:Done()
+
+  local volume = layout:Card(L["Volume"])
+  local row = volume:Row()
+  ns.Config.Text(row, L["Sound channel"], 0, LABEL_WIDTH)
+  local channel = CreateFrame("DropdownButton", nil, row, "WowStyle1DropdownTemplate")
+  channel:SetPoint("LEFT", LABEL_WIDTH + 10, 0)
+  channel:SetWidth(200)
   channel:SetupMenu(function(_, root)
     for _, name in ipairs(CHANNELS) do
       root:CreateRadio(name, function(value) return ns.db.channel == value end,
         function(value) ns.db.channel = value end, name)
     end
   end)
+  local help = volume:Row(48)
+  ns.Config.Text(help, L["The volume slider (Options > Audio) that controls ICU. Master follows only the master volume, so ICU plays even with game effects turned down."],
+    0, volume.width, ns.Config.COLOR.muted)
+  volume:Done()
 
   function page:Refresh()
     for _, picker in ipairs(pickers) do picker:GenerateMenu() end

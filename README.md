@@ -10,7 +10,8 @@ ICU ("I see you") warns you when enemy players show up:
 - a sound when an enemy targets you, and when a visible enemy stealths;
 - killing blow sounds, one for each kill of a streak (up to 5), and a "Killing Blow!" text.
 
-Everything is set in game with `/icu`.
+Everything is set in game with `/icu`. Texts are in English by default; Portuguese (Brazil) can be picked in the
+settings window (Language / Idioma), followed by a reload.
 
 ## What it can and cannot see
 
@@ -32,8 +33,8 @@ ln -s ~/projects/ICU ".../World of Warcraft/_forever_/Interface/AddOns/ICU"
 |---|---|
 | `/icu` | Opens or closes the settings window |
 | `/icu demo` | Shows (or hides) the list with sample enemies in every state |
-| `/icu teste <case>` | Plays the sound of a case: `grey`, `green`, `yellow`, `orange`, `red`, `blacklistPlayer`, `blacklistGuild`, `targeting`, `stealth`, `kill1`…`kill5` |
-| `/icu sons` | Lists the game sounds available on this client |
+| `/icu test <case>` | Plays the sound of a case: `grey`, `green`, `yellow`, `orange`, `red`, `blacklistPlayer`, `blacklistGuild`, `targeting`, `stealth`, `kill1`…`kill5`, `killMulti` |
+| `/icu sounds` | Lists the game sounds available on this client |
 
 ## The list
 

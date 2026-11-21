@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 local KillingBlow = {}
 ns.KillingBlow = KillingBlow
@@ -41,16 +42,18 @@ local function showText(count)
     group:SetScript("OnFinished", function() text:Hide() end)
     text.fade = group
   end
-  text:SetText(count > 1 and ("Killing Blow! x%d"):format(count) or "Killing Blow!")
+  local texts = {}
+  for case, value in pairs(ns.db.killTexts) do texts[case] = L[value] end
+  text:SetText(ns.Alerts.KillText(count, texts, ns.db.sameKillText))
   text:SetAlpha(1)
   text:Show()
   text.fade:Stop()
   text.fade:Play()
 end
 
--- count is the streak position (1-5); it picks the sound and the text.
+-- count is the streak position; it picks the sound and the text (6 and up share one).
 function KillingBlow.Announce(count)
-  ns.Audio.PlayCase("kill" .. count)
+  ns.Audio.PlayCase(ns.Alerts.KillCase(count))
   if ns.db.killText then showText(count) end
 end
 

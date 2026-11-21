@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 local function findSound(name)
   for index, sound in ipairs(ns.db.mySounds) do
@@ -13,22 +14,53 @@ local function releaseSound(name)
   end
 end
 
+local function step(card, number, text)
+  local row = card:Row(32)
+  local badge = CreateFrame("Frame", nil, row, "BackdropTemplate")
+  badge:SetSize(22, 22)
+  badge:SetPoint("LEFT", 0, 0)
+  badge:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
+  badge:SetBackdropColor(.23, .18, .11, 1)
+  local digit = badge:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  digit:SetPoint("CENTER")
+  digit:SetText(number)
+  ns.Config.Text(row, text, 34, card.width - 34)
+end
+
+local function placeholder(field, text)
+  local hint = field:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  hint:SetPoint("LEFT", 10, 0)
+  hint:SetText(text)
+  ns.Config.Paint(hint, ns.Config.COLOR.muted)
+  field:HookScript("OnTextChanged", function(self) hint:SetShown(self:GetText() == "") end)
+end
+
 ns.Config.AddPage("mysounds", "My sounds", function(page)
-  ns.Config.Heading(page, "Your own sound files", 0)
-  ns.Config.Label(page, "Copy .ogg or .mp3 files to Interface/AddOns/ICU/Sounds/Custom, restart the game, "
-    .. "then register each one here with a short name. The name shows up in every sound list.", 0, -22, 460)
+  local layout = ns.Config.Layout(page, L["My sounds"], L["Use your own sound files in any alert."])
 
-  ns.Config.Label(page, "File", 0, -76)
-  local file = ns.Config.Input(page, 40, -72, 170)
-  ns.Config.Label(page, "Name", 230, -76)
-  local name = ns.Config.Input(page, 275, -72, 110)
+  local how = layout:Card(L["How to add a sound"])
+  step(how, 1, L["Copy an .ogg or .mp3 file to Interface/AddOns/ICU/Sounds/Custom"])
+  step(how, 2, L["Restart the game (new files only load when the game starts)"])
+  step(how, 3, L["Type the file name and a short name below, then Add"])
+  how:Done()
 
-  local box = ns.Config.ListBox(page, 0, -110, 470, 250)
+  local mine = layout:Card(L["Your sounds"])
+  local inputRow = mine:Row(44)
+  local file = ns.Config.Field(inputRow, 210)
+  file:SetPoint("LEFT", 0, 0)
+  placeholder(file, L["file name, e.g. bruh.ogg"])
+  local name = ns.Config.Field(inputRow, 150)
+  name:SetPoint("LEFT", file, "RIGHT", 10, 0)
+  placeholder(name, L["short name"])
+
+  local boxRow = mine:Row(200)
+  local box = ns.Config.ListBox(boxRow, mine.width, 190)
+  box:SetPoint("TOPLEFT", 0, -4)
 
   local function refresh()
     local items = {}
     for _, sound in ipairs(ns.db.mySounds) do
-      items[#items + 1] = { text = sound.name .. "  |cff8a7a5a" .. sound.file .. "|r", sound = sound }
+      items[#items + 1] = { text = sound.name .. "   |cff8f8574" .. sound.file .. "|r", sound = sound }
     end
     box:SetItems(items, function(item)
       local index = findSound(item.sound.name)
@@ -36,18 +68,18 @@ ns.Config.AddPage("mysounds", "My sounds", function(page)
       releaseSound(item.sound.name)
       refresh()
     end, function(row)
-      local play = ns.Config.Button(row, "Play", 46, function()
+      local play = ns.Config.Button(row, L["Play"], 64, function()
         ns.Config.PlayChoice("my:" .. row.item.sound.name)
       end)
-      play:SetPoint("RIGHT", row.remove, "LEFT", -4, 0)
+      play:SetPoint("RIGHT", row.remove, "LEFT", -8, 0)
       return play
-    end)
+    end, L["No sound yet."])
   end
 
-  local add = ns.Config.Button(page, "Add", 60, function()
+  local add = ns.Config.Button(inputRow, L["Add"], 90, function()
     local fileText, nameText = strtrim(file:GetText()), strtrim(name:GetText())
     if fileText == "" or nameText == "" then
-      ns.Print("fill in the file and the name")
+      ns.Print(L["fill in the file and the name"])
       return
     end
     local _, existing = findSound(nameText)
@@ -63,7 +95,8 @@ ns.Config.AddPage("mysounds", "My sounds", function(page)
     refresh()
     ns.Config.PlayChoice("my:" .. nameText)
   end)
-  add:SetPoint("TOPLEFT", 405, -71)
+  add:SetPoint("LEFT", name, "RIGHT", 10, 0)
+  mine:Done()
 
   page.Refresh = refresh
 end)

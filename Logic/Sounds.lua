@@ -14,8 +14,6 @@ Sounds.BuiltIn = {
   { id = "bosswhisper", label = "Boss Whisper", kitName = "UI_RAID_BOSS_WHISPER_WARNING" },
   { id = "alarm", label = "Alarm Clock", kitName = "ALARM_CLOCK_WARNING_3" },
   { id = "invite", label = "Party Invite", kitName = "IG_PLAYER_INVITE" },
-  { id = "questfailed", label = "Quest Failed", kitName = "IG_QUEST_FAILED" },
-  { id = "levelup", label = "Level Up", kitName = "LEVEL_UP" },
   { id = "toast", label = "Friend Online", kitName = "UI_BNET_TOAST" },
 }
 
@@ -28,6 +26,22 @@ function Sounds.Bind(list, soundKit)
     end
   end
   return bound
+end
+
+-- A saved "game:" choice the client does not have goes back to its default, or to
+-- "none" when the default is missing too. Returns whether anything changed.
+function Sounds.Repair(sounds, defaults, available)
+  local have = {}
+  for _, sound in ipairs(available) do have["game:" .. sound.id] = true end
+  local changed = false
+  for case, choice in pairs(sounds) do
+    if type(choice) == "string" and choice:find("^game:") and not have[choice] then
+      local default = defaults[case]
+      sounds[case] = (default and have[default]) and default or "none"
+      changed = true
+    end
+  end
+  return changed
 end
 
 function Sounds.Resolve(choice, mySounds, builtIn)

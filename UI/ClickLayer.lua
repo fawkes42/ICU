@@ -20,6 +20,8 @@ local function newButton(index)
   button:SetHighlightTexture("Interface\\Buttons\\WHITE8x8")
   button:GetHighlightTexture():SetAlpha(.12)
   button:HookScript("OnMouseUp", onMouseUp)
+  button:HookScript("OnEnter", function(self) if self.entry then ns.List.ShowTooltip(self.entry, self) end end)
+  button:HookScript("OnLeave", GameTooltip_Hide)
   buttons[index] = button
   return button
 end

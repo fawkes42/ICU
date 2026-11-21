@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 local Menus = {}
 ns.Menus = Menus
@@ -41,12 +42,12 @@ end
 
 local function addEntries(root, key, guild)
   local listed = Menus.IsListed("player", key)
-  root:CreateButton(listed and "Remove from blacklist" or "Add to blacklist", function()
+  root:CreateButton(listed and L["Remove from blacklist"] or L["Add to blacklist"], function()
     Menus.Toggle("player", key)
   end)
   if guild then
     local guildListed = Menus.IsListed("guild", guild)
-    root:CreateButton((guildListed and "Remove guild <%s> from blacklist" or "Add guild <%s> to blacklist"):format(guild),
+    root:CreateButton((guildListed and L["Remove guild <%s> from blacklist"] or L["Add guild <%s> to blacklist"]):format(guild),
       function() Menus.Toggle("guild", guild) end)
   end
 end

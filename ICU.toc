@@ -4,6 +4,8 @@
 ## Version: 0.1.0
 ## SavedVariables: ICUDB
 
+Logic/Locale.lua
+Locales/ptBR.lua
 Logic/Secret.lua
 Logic/Names.lua
 Logic/Difficulty.lua

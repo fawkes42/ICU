@@ -3,7 +3,7 @@ local _, ns = ...
 local DB = {}
 ns.DB = DB
 
-local VERSION = 1
+local VERSION = 2
 
 local function quiet()
   return { sound = false, list = false, targeting = false }
@@ -17,6 +17,19 @@ DB.Defaults = {
     appearInterval = 300,
     targetingInterval = 30,
     streakWindow = 10,
+  },
+  language = "enUS",
+  listScale = 100,
+  listWidth = 260,
+  listLocked = false,
+  sameKillText = false,
+  killTexts = {
+    kill1 = "Killing Blow!",
+    kill2 = "Double Kill!",
+    kill3 = "Triple Kill!",
+    kill4 = "Quad Kill!",
+    kill5 = "Penta Kill!",
+    killMulti = "Multi Kill! x{n}",
   },
   maxRows = 8,
   channel = "Master",
@@ -37,12 +50,13 @@ DB.Defaults = {
     blacklistPlayer = "game:bosswhisper",
     blacklistGuild = "game:alarm",
     targeting = "game:invite",
-    stealth = "game:questfailed",
-    kill1 = "game:levelup",
-    kill2 = "game:levelup",
-    kill3 = "game:levelup",
-    kill4 = "game:levelup",
-    kill5 = "game:levelup",
+    stealth = "game:toast",
+    kill1 = "game:raidwarning",
+    kill2 = "game:raidwarning",
+    kill3 = "game:raidwarning",
+    kill4 = "game:raidwarning",
+    kill5 = "game:raidwarning",
+    killMulti = "game:raidwarning",
   },
   lists = { players = {}, guilds = {} },
   mySounds = {},

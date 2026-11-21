@@ -29,6 +29,8 @@ ns.On("ADDON_LOADED", function(name)
   if name ~= ADDON then return end
   ICUDB = ns.DB.Prepare(ICUDB)
   ns.db = ICUDB
+  ns.Locale.Set(ns.db.language)
   ns.Sounds.Available = ns.Sounds.Bind(ns.Sounds.BuiltIn, SOUNDKIT or {})
+  ns.Sounds.Repair(ns.db.sounds, ns.DB.Defaults.sounds, ns.Sounds.Available)
   ns.Fire("ICU_READY")
 end)

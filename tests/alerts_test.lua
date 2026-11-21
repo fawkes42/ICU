@@ -42,5 +42,21 @@ T("streak", function(ns)
   local t = ns.Alerts.NewStreak()
   local last
   for i = 1, 7 do last = t:Kill(i, 10) end
-  eq(last, 5)
+  eq(last, 7)
+end)
+
+T("KillCase", function(ns)
+  eq(ns.Alerts.KillCase(1), "kill1")
+  eq(ns.Alerts.KillCase(5), "kill5")
+  eq(ns.Alerts.KillCase(6), "killMulti")
+  eq(ns.Alerts.KillCase(12), "killMulti")
+end)
+
+T("KillText", function(ns)
+  local texts = { kill1 = "First!", kill2 = "Two", killMulti = "Multi x{n}" }
+  eq(ns.Alerts.KillText(1, texts, false), "First!")
+  eq(ns.Alerts.KillText(2, texts, false), "Two")
+  eq(ns.Alerts.KillText(7, texts, false), "Multi x7")
+  eq(ns.Alerts.KillText(7, texts, true), "First!")
+  eq(ns.Alerts.KillText(3, { kill1 = "{n} down" }, true), "3 down")
 end)

@@ -3,7 +3,7 @@ local _, ns = ...
 local Alerts = {}
 ns.Alerts = Alerts
 
-local MAX_STREAK = 5
+local NAMED_KILLS = 5
 
 function Alerts.AppearCase(entry)
   if entry.marked == "player" then return "blacklistPlayer" end
@@ -32,6 +32,16 @@ function Alerts.ZoneAllows(zone, what, places)
   return place[what] == true
 end
 
+function Alerts.KillCase(n)
+  if n > NAMED_KILLS then return "killMulti" end
+  return "kill" .. n
+end
+
+function Alerts.KillText(n, texts, same)
+  local text = same and texts.kill1 or texts[Alerts.KillCase(n)] or ""
+  return (text:gsub("{n}", tostring(n)))
+end
+
 local Streak = {}
 Streak.__index = Streak
 
@@ -41,7 +51,7 @@ end
 
 function Streak:Kill(now, window)
   if self.last and now - self.last <= window then
-    self.count = math.min(self.count + 1, MAX_STREAK)
+    self.count = self.count + 1
   else
     self.count = 1
   end

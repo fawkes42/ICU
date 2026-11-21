@@ -1,41 +1,50 @@
 local _, ns = ...
+local L = ns.L
 
-local TIMERS = {
-  { "fadeAfter", "Strike out after not seen for (s)", 1 },
-  { "stealthFadeAfter", "Strike out a stealthed enemy after (s)", 1 },
-  { "removeAfter", "Remove from the list after (s)", 1 },
-  { "appearInterval", "Warn again about the same player after (s)", 0 },
-  { "targetingInterval", "Warn again about targeting after (s)", 0 },
-}
+local LABEL_WIDTH = 300
+
+local function number(card, label, get, set, minimum, unit, inputs)
+  local row = card:Row()
+  ns.Config.Text(row, label, 0, LABEL_WIDTH)
+  inputs[#inputs + 1] = ns.Config.Number(row, LABEL_WIDTH + 10, get, set, minimum, unit)
+end
 
 ns.Config.AddPage("timers", "List & timers", function(page)
-  ns.Config.Heading(page, "Timers", 0)
+  local layout = ns.Config.Layout(page, L["List & timers"],
+    L["How the enemy list looks and how long people stay on it."])
   local inputs = {}
-  for i, timer in ipairs(TIMERS) do
-    inputs[#inputs + 1] = ns.Config.Number(page, timer[2], -24 - (i - 1) * 28,
-      function() return ns.db.timers[timer[1]] end,
-      function(value) ns.db.timers[timer[1]] = value end, timer[3])
-  end
 
-  local y = -24 - #TIMERS * 28 - 16
-  ns.Config.Heading(page, "Enemy list", y)
-  inputs[#inputs + 1] = ns.Config.Number(page, "Maximum rows", y - 24,
-    function() return ns.db.maxRows end,
-    function(value)
-      ns.db.maxRows = value
-      ns.Fire("ROSTER_CHANGED")
-    end, 1)
-
-  local moving = false
-  local move
-  move = ns.Config.Button(page, "Move list", 120, function()
-    if InCombatLockdown() then return end
-    moving = not moving
-    ns.List.SetMoveMode(moving)
-    move:SetText(moving and "Lock list" or "Move list")
+  local list = layout:Card(L["Enemy list"])
+  number(list, L["Maximum rows"], function() return ns.db.maxRows end, function(value)
+    ns.db.maxRows = value
+    ns.Fire("ROSTER_CHANGED")
+  end, 1, nil, inputs)
+  number(list, L["Size"], function() return ns.db.listScale end, function(value)
+    ns.db.listScale = math.max(50, math.min(200, value))
+    ns.List.ApplyLayout()
+  end, 50, "%", inputs)
+  local demoRow = list:Row(44)
+  local demo = ns.Config.Button(demoRow, L["Show sample list"], 200, function()
+    ns.List.ShowDemo(not ns.List.IsDemo())
   end)
-  move:SetPoint("TOPLEFT", 0, y - 60)
-  ns.Config.Label(page, "Shows sample rows; drag the title to move it.", 130, y - 64, 330)
+  demo:SetPoint("LEFT", 0, 0)
+  local helpRow = list:Row(40)
+  ns.Config.Text(helpRow, L["Drag the list by its title; the lock on it keeps it in place. Drag its corner to resize."],
+    0, list.width, ns.Config.COLOR.muted)
+  list:Done()
+
+  local timers = layout:Card(L["Timers"])
+  local seconds = L["seconds"]
+  local function timer(key, label, minimum)
+    number(timers, label, function() return ns.db.timers[key] end,
+      function(value) ns.db.timers[key] = value end, minimum, seconds, inputs)
+  end
+  timer("fadeAfter", L["Strike out after not seen for"], 1)
+  timer("stealthFadeAfter", L["Strike out a stealthed enemy after"], 1)
+  timer("removeAfter", L["Remove from the list after"], 1)
+  timer("appearInterval", L["Warn again about the same player after"], 0)
+  timer("targetingInterval", L["Warn again about targeting after"], 0)
+  timers:Done()
 
   function page:Refresh()
     for _, input in ipairs(inputs) do input:Refresh() end

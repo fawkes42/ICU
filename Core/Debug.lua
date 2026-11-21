@@ -1,8 +1,9 @@
 local _, ns = ...
+local L = ns.L
 
 local CASES = {
   "grey", "green", "yellow", "orange", "red", "blacklistPlayer", "blacklistGuild", "targeting", "stealth",
-  "kill1", "kill2", "kill3", "kill4", "kill5",
+  "kill1", "kill2", "kill3", "kill4", "kill5", "killMulti",
 }
 
 local function findCase(name)
@@ -14,18 +15,17 @@ end
 local function test(rest)
   local case = findCase(rest or "")
   if not case then
-    ns.Print("usage: /icu teste <" .. table.concat(CASES, "|") .. ">")
+    ns.Print(L["usage: /icu test <%s>"]:format(table.concat(CASES, "|")))
     return
   end
-  local streak = tonumber(case:match("^kill(%d)$"))
+  local streak = case == "killMulti" and 6 or tonumber(case:match("^kill(%d)$"))
   if streak and ns.KillingBlow then
     ns.KillingBlow.Announce(streak)
     return
   end
   if not ns.Audio.PlayCase(case) then
-    ns.Print(case .. ": no sound (\"" .. tostring(ns.db.sounds[case]) .. "\" does not play on this client)")
+    ns.Print(L['%s: no sound ("%s" does not play on this client)']:format(case, tostring(ns.db.sounds[case])))
   end
 end
 
-ns.Slash.Register("teste", test)
 ns.Slash.Register("test", test)
