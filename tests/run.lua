@@ -9,7 +9,7 @@ local function list(pattern)
   return files
 end
 
-for _, path in ipairs(list("Logic/*.lua")) do
+for _, path in ipairs(list("Logic/*.lua Locales/*.lua")) do
   assert(loadfile(path))("ICU", ns)
 end
 
