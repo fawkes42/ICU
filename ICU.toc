@@ -1,0 +1,31 @@
+## Interface: 16001
+## Title: ICU
+## Notes: Warns you when enemy players show up (World of Warcraft: Forever).
+## Version: 0.1.0
+## SavedVariables: ICUDB
+
+Logic/Secret.lua
+Logic/Names.lua
+Logic/Difficulty.lua
+Logic/Roster.lua
+Logic/Alerts.lua
+Logic/DB.lua
+Logic/Sounds.lua
+Core/Init.lua
+Core/Audio.lua
+Core/Zone.lua
+Core/Slash.lua
+Core/Debug.lua
+Detect/Scanner.lua
+UI/List.lua
+UI/Demo.lua
+UI/ClickLayer.lua
+UI/Menus.lua
+Features/KillingBlow.lua
+UI/Config/Window.lua
+UI/Config/AlertsPage.lua
+UI/Config/ListsPage.lua
+UI/Config/MySoundsPage.lua
+UI/Config/PlacesPage.lua
+UI/Config/TimersPage.lua
+UI/Config/KillingBlowPage.lua
