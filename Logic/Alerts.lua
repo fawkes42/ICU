@@ -38,8 +38,37 @@ function Alerts.KillCase(n)
 end
 
 function Alerts.KillText(n, texts, same)
-  local text = same and texts.kill1 or texts[Alerts.KillCase(n)] or ""
-  return (text:gsub("{n}", tostring(n)))
+  return Alerts.FormatKillText(same and texts.kill1 or texts[Alerts.KillCase(n)], n)
+end
+
+function Alerts.FormatKillText(text, n)
+  return ((text or ""):gsub("{n}", tostring(n)))
+end
+
+-- A random index from 1..count that is never last (when there is a choice): draw among
+-- the others and step over last.
+function Alerts.PickRandom(count, last, rand)
+  if count <= 1 then return 1 end
+  if not last or last > count then return rand(count) end
+  local pick = rand(count - 1)
+  if pick >= last then pick = pick + 1 end
+  return pick
+end
+
+-- Removes a pair and appends an empty one, so the pool keeps its fixed size.
+function Alerts.RemovePair(pool, index)
+  table.remove(pool, index)
+  pool[#pool + 1] = { sound = "none", text = "" }
+end
+
+function Alerts.UsablePairs(pool)
+  local usable = {}
+  for index, pair in ipairs(pool) do
+    if (pair.sound and pair.sound ~= "none") or (pair.text and pair.text ~= "") then
+      usable[#usable + 1] = index
+    end
+  end
+  return usable
 end
 
 local Streak = {}

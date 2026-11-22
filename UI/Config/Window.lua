@@ -25,6 +25,7 @@ local COLOR = {
   fieldEdge = { .35, .29, .18 },
 }
 Config.COLOR = COLOR
+Config.CARD_PAD = CARD_PAD
 
 local window, scroll, scrollChild
 local sideButtons = {}
@@ -169,6 +170,13 @@ local function build()
   end
 
   buildLanguage(sidebar)
+end
+
+-- For pages whose content grows or shrinks after they are built.
+function Config.SetPageHeight(page, height)
+  page.height = height
+  page:SetHeight(height)
+  if page:IsShown() then scrollChild:SetHeight(height) end
 end
 
 function Config.AddPage(id, label, buildPage)
@@ -346,27 +354,33 @@ function Config.PlayChoice(choice)
   return false
 end
 
--- Dropdown of every sound (None, the game's, the user's) for one case of ns.db.sounds,
+-- Dropdown of every sound (None, the game's, the user's), read and written through get/set,
 -- followed by a Play button.
-function Config.SoundPicker(row, case, x, width)
+function Config.SoundDropdown(row, x, width, get, set)
   local dropdown = CreateFrame("DropdownButton", nil, row, "WowStyle1DropdownTemplate")
   dropdown:SetPoint("LEFT", x, 0)
   dropdown:SetWidth(width or 200)
-  local function isSelected(value) return ns.db.sounds[case] == value end
-  local function setSelected(value) ns.db.sounds[case] = value end
+  local function isSelected(value) return get() == value end
   dropdown:SetupMenu(function(_, root)
-    root:CreateRadio(L["None"], isSelected, setSelected, "none")
+    root:CreateRadio(L["None"], isSelected, set, "none")
     for _, sound in ipairs(ns.Sounds.Available) do
-      root:CreateRadio(L[sound.label], isSelected, setSelected, "game:" .. sound.id)
+      root:CreateRadio(L[sound.label], isSelected, set, "game:" .. sound.id)
     end
     if #ns.db.mySounds > 0 then root:CreateDivider() end
     for _, sound in ipairs(ns.db.mySounds) do
-      root:CreateRadio(sound.name, isSelected, setSelected, "my:" .. sound.name)
+      root:CreateRadio(sound.name, isSelected, set, "my:" .. sound.name)
     end
   end)
-  local play = Config.Button(row, L["Play"], 64, function() Config.PlayChoice(ns.db.sounds[case]) end)
+  local play = Config.Button(row, L["Play"], 64, function() Config.PlayChoice(get()) end)
   play:SetPoint("LEFT", dropdown, "RIGHT", 10, 0)
   return dropdown, play
+end
+
+-- The sound dropdown for one case of ns.db.sounds.
+function Config.SoundPicker(row, case, x, width)
+  return Config.SoundDropdown(row, x, width,
+    function() return ns.db.sounds[case] end,
+    function(value) ns.db.sounds[case] = value end)
 end
 
 -- A removable list inside a scroll frame: rows of text with a remove button, plus an

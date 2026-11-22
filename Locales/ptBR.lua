@@ -120,8 +120,16 @@ ns.Locales.ptBR = {
   ["Warn again about the same player after"] = "Avisar de novo do mesmo jogador depois de",
   ["Warn again about targeting after"] = "Avisar de novo de quem te mira depois de",
 
-  ["A sound and a text for each kill of a streak. {n} in a text becomes the number of kills."] =
-    "Um som e um texto para cada abate de uma sequência. {n} num texto vira o número de abates.",
+  ["A sound and a text for each kill. {n} in a text becomes the number of kills in the streak."] =
+    "Um som e um texto para cada abate. {n} num texto vira o número de abates da sequência.",
+  ["Mode"] = "Modo",
+  ["How ICU picks the sound and the text"] = "Como o ICU escolhe o som e o texto",
+  ["By streak"] = "Por sequência",
+  ["Random"] = "Sorteio",
+  ["Random pairs"] = "Pares do sorteio",
+  ["+ Add pair"] = "+ Adicionar par",
+  ["Each kill draws one pair that has a sound or a text, never the same pair twice in a row."] =
+    "Cada abate sorteia um par que tenha som ou texto, nunca o mesmo par duas vezes seguidas.",
   ["Kill #%d"] = "Abate nº %d",
   ["6th and up"] = "6º em diante",
   ["Options"] = "Opções",

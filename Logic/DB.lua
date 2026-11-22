@@ -23,6 +23,18 @@ DB.Defaults = {
   listWidth = 260,
   listLocked = false,
   sameKillText = false,
+  killMode = "streak",
+  killPairs = 1,
+  killPool = {
+    { sound = "none", text = "" },
+    { sound = "none", text = "" },
+    { sound = "none", text = "" },
+    { sound = "none", text = "" },
+    { sound = "none", text = "" },
+    { sound = "none", text = "" },
+    { sound = "none", text = "" },
+    { sound = "none", text = "" },
+  },
   killTexts = {
     kill1 = "Killing Blow!",
     kill2 = "Double Kill!",

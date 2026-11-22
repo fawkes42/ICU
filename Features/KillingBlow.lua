@@ -23,7 +23,10 @@ local function inInstancedPvP()
   return ns.Readable(inInstance) and (instanceType == "pvp" or instanceType == "arena")
 end
 
-local function showText(count)
+local lastPair
+
+local function showText(message)
+  if message == "" then return end
   if not text then
     text = UIParent:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
     text:SetPoint("CENTER", UIParent, "CENTER", 0, 220)
@@ -42,19 +45,41 @@ local function showText(count)
     group:SetScript("OnFinished", function() text:Hide() end)
     text.fade = group
   end
-  local texts = {}
-  for case, value in pairs(ns.db.killTexts) do texts[case] = L[value] end
-  text:SetText(ns.Alerts.KillText(count, texts, ns.db.sameKillText))
+  text:SetText(message)
   text:SetAlpha(1)
   text:Show()
   text.fade:Stop()
   text.fade:Play()
 end
 
--- count is the streak position; it picks the sound and the text (6 and up share one).
-function KillingBlow.Announce(count)
+local function streakAnnounce(count)
   ns.Audio.PlayCase(ns.Alerts.KillCase(count))
-  if ns.db.killText then showText(count) end
+  if not ns.db.killText then return end
+  local texts = {}
+  for case, value in pairs(ns.db.killTexts) do texts[case] = L[value] end
+  showText(ns.Alerts.KillText(count, texts, ns.db.sameKillText))
+end
+
+-- Random mode: one used pair (sound + text) per kill, never the same pair twice in a row.
+-- Returns false when no pair is filled in, so the streak mode plays instead.
+local function randomAnnounce(count)
+  local usable = ns.Alerts.UsablePairs(ns.db.killPool)
+  if #usable == 0 then return false end
+  local lastPosition
+  for position, index in ipairs(usable) do
+    if index == lastPair then lastPosition = position end
+  end
+  lastPair = usable[ns.Alerts.PickRandom(#usable, lastPosition, math.random)]
+  local pair = ns.db.killPool[lastPair]
+  ns.Audio.Play(pair.sound)
+  if ns.db.killText then showText(ns.Alerts.FormatKillText(pair.text, count)) end
+  return true
+end
+
+-- count is the streak position (the number of kills so far in the streak).
+function KillingBlow.Announce(count)
+  if ns.db.killMode == "random" and randomAnnounce(count) then return end
+  streakAnnounce(count)
 end
 
 local function onKill()

@@ -86,6 +86,9 @@ QuestDifficultyColors = {
 }
 GetQuestDifficultyColor = function(level) return level > 30 and QuestDifficultyColors.verydifficult or QuestDifficultyColors.difficult end
 RAID_CLASS_COLORS = { ROGUE = { r = 1, g = .96, b = .41 } }
+LOCALIZED_CLASS_NAMES_MALE = { ROGUE = "Rogue" }
+GameTooltip = stub("GameTooltip")
+GameTooltip_Hide = function() end
 IsInInstance = function() return false, "none" end
 C_PvP = { GetZonePVPInfo = function() return "contested" end }
 C_Map = { GetBestMapForUnit = function() return 1413 end }
@@ -171,6 +174,24 @@ ns.List.ShowDemo(true)
 ns.List.ApplyLayout()
 ns.List.ShowDemo(false)
 SlashCmdList.ICU("test killMulti")
+ns.db.killMode = "random"
+ns.db.killPool[1] = { sound = "game:raidwarning", text = "One {n}" }
+ns.db.killPool[3] = { sound = "none", text = "Three" }
+for i = 1, 6 do ns.KillingBlow.Announce(i) end
+ns.db.killText = false
+ns.KillingBlow.Announce(2)
+ns.db.killPool = ns.DB.Prepare(nil).killPool
+ns.KillingBlow.Announce(1)
+ns.db.killMode, ns.db.killText = "streak", true
+ns.db.killMode = "random"
+ns.db.killPairs = 3
+do
+  local frame = stub("killingblow-random")
+  ns.Config.pages.killingblow.build(frame)
+  frame:Refresh()
+end
+ns.db.killMode = "streak"
+
 
 ns.Locale.Set("ptBR")
 check("ptBR active", ns.L["Enemies (%d)"] == "Inimigos (%d)")
@@ -184,6 +205,7 @@ for id, page in pairs(ns.Config.pages) do
   if frame.Refresh then frame:Refresh() end
 end
 ns.Menus.Open({ key = "Fetto Vandike", guild = "Bad Guild" }, stub("anchor"))
+ns.List.ShowTooltip({ key = "Fetto Vandike", class = "ROGUE", level = 31, category = "orange", targeting = true }, stub("owner"))
 
 print = _G.io.write
 io.write("smoke ok\n")

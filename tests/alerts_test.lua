@@ -60,3 +60,35 @@ T("KillText", function(ns)
   eq(ns.Alerts.KillText(7, texts, true), "First!")
   eq(ns.Alerts.KillText(3, { kill1 = "{n} down" }, true), "3 down")
 end)
+
+T("PickRandom never repeats the last pick", function(ns)
+  for r = 1, 2 do
+    local pick = ns.Alerts.PickRandom(3, 2, function() return r end)
+    eq(pick ~= 2 and pick >= 1 and pick <= 3, true)
+  end
+  eq(ns.Alerts.PickRandom(1, 1, function() return 1 end), 1)
+  eq(ns.Alerts.PickRandom(3, nil, function() return 3 end), 3)
+end)
+
+T("UsablePairs skips empty slots", function(ns)
+  local pool = { { sound = "none", text = "" }, { sound = "my:bruh", text = "" }, { sound = "none", text = "Hi" } }
+  local usable = ns.Alerts.UsablePairs(pool)
+  eq(#usable, 2)
+  eq(usable[1], 2)
+  eq(usable[2], 3)
+end)
+
+T("FormatKillText", function(ns)
+  eq(ns.Alerts.FormatKillText("x{n} down", 4), "x4 down")
+  eq(ns.Alerts.FormatKillText(nil, 4), "")
+end)
+
+T("RemovePair shifts the rest up and keeps the size", function(ns)
+  local pool = { { sound = "a", text = "1" }, { sound = "b", text = "2" }, { sound = "c", text = "3" } }
+  ns.Alerts.RemovePair(pool, 1)
+  eq(#pool, 3)
+  eq(pool[1].sound, "b")
+  eq(pool[2].sound, "c")
+  eq(pool[3].sound, "none")
+  eq(pool[3].text, "")
+end)
