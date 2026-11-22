@@ -64,6 +64,11 @@ function List.ShowTooltip(entry, owner)
   GameTooltip:AddLine(entry.key, 1, 1, 1)
   local color = categoryColor(entry.category)
   GameTooltip:AddLine(L["Level %s"]:format(level), color.r, color.g, color.b)
+  if entry.class then
+    local className = LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[entry.class] or entry.class
+    local classRGB = classColor(entry.class)
+    GameTooltip:AddLine(className, classRGB.r, classRGB.g, classRGB.b)
+  end
   if entry.guild then GameTooltip:AddLine("<" .. entry.guild .. ">", 1, .82, .48) end
   for _, kind in ipairs(BADGE_ORDER) do
     local on = (kind == "locked" and entry.locked) or (kind == "stealth" and entry.stealth)
@@ -115,7 +120,8 @@ local function newRow(index)
   row.level:SetJustifyH("CENTER")
   row.level:SetShadowOffset(1, -1)
   row.levelStrike = row:CreateTexture(nil, "OVERLAY")
-  row.levelStrike:SetHeight(1)
+  -- Whole physical pixels: a 1-unit line can fall between pixels at a UI scale other than 100%.
+  row.levelStrike:SetHeight(ns.Config.OnePixel(row) * 2)
   row.levelStrike:SetWidth(20)
   row.levelStrike:SetPoint("CENTER", row.level, "CENTER", 0, 0)
   row.levelStrike:SetColorTexture(GONE_TEXT.r, GONE_TEXT.g, GONE_TEXT.b, 1)
@@ -156,7 +162,7 @@ local function newRow(index)
   row.name:SetJustifyH("LEFT")
   row.name:SetShadowOffset(1, -1)
   row.strike = row.bar:CreateTexture(nil, "OVERLAY")
-  row.strike:SetHeight(1)
+  row.strike:SetHeight(ns.Config.OnePixel(row) * 2)
   row.strike:SetPoint("LEFT", row.name, "LEFT", 0, 0)
   row.strike:SetColorTexture(GONE_TEXT.r, GONE_TEXT.g, GONE_TEXT.b, 1)
 
