@@ -44,6 +44,6 @@ end)
 
 T("no built-in sound the Forever client lacks", function(ns)
   for _, sound in ipairs(ns.Sounds.BuiltIn) do
-    if sound.id == "levelup" or sound.id == "questfailed" then error("still listed: " .. sound.id) end
+    if sound.id == "levelup" or sound.id == "questfailed" or sound.id == "bosswhisper" then error("still listed: " .. sound.id) end
   end
 end)

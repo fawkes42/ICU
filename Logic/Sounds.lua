@@ -11,7 +11,6 @@ Sounds.BuiltIn = {
   { id = "tell", label = "Whisper", kitName = "TELL_MESSAGE" },
   { id = "readycheck", label = "Ready Check", kitName = "READY_CHECK" },
   { id = "raidwarning", label = "Raid Warning", kitName = "RAID_WARNING" },
-  { id = "bosswhisper", label = "Boss Whisper", kitName = "UI_RAID_BOSS_WHISPER_WARNING" },
   { id = "alarm", label = "Alarm Clock", kitName = "ALARM_CLOCK_WARNING_3" },
   { id = "invite", label = "Party Invite", kitName = "IG_PLAYER_INVITE" },
   { id = "toast", label = "Friend Online", kitName = "UI_BNET_TOAST" },

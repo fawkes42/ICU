@@ -142,7 +142,6 @@ ns.Locales.ptBR = {
   ["Whisper"] = "Sussurro",
   ["Ready Check"] = "Verificação de prontidão",
   ["Raid Warning"] = "Aviso de raide",
-  ["Boss Whisper"] = "Sussurro de chefe",
   ["Alarm Clock"] = "Despertador",
   ["Party Invite"] = "Convite de grupo",
   ["Friend Online"] = "Amigo online",
