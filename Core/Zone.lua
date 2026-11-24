@@ -22,3 +22,7 @@ end
 function Zone.Allows(what)
   return ns.Alerts.ZoneAllows(Zone.Current(), what, ns.db.places)
 end
+
+function Zone.AllowsFor(entry, what)
+  return Zone.Allows(ns.Alerts.PlaceKey(entry, what))
+end

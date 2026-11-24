@@ -33,9 +33,10 @@ local function stub(kind)
       end
       if method == "GetAttribute" then return function(s, k) return s.attributes[k] end end
       if method == "Show" or method == "Hide" or method == "SetPoint" or method == "ClearAllPoints" then
-        return function(s)
+        return function(s, ...)
           if combat and rawget(s, "secure") then error(method .. " on a secure frame in combat") end
           if method == "Show" then s.shown = true elseif method == "Hide" then s.shown = false end
+          if method == "SetPoint" then rawset(s, "_point", { ... }) end
         end
       end
       if method == "SetHeight" then return function(s, h) rawset(s, "_height", h) end end
@@ -75,9 +76,10 @@ hooksecurefunc = function() end
 print = function() end
 SlashCmdList = {}
 GetTime = function() return now end
-C_Timer = { NewTicker = function(_, fn) ticker = fn end }
+local timer
+C_Timer = { NewTicker = function(_, fn) ticker = fn end, After = function(_, fn) timer = fn end }
 InCombatLockdown = function() return combat end
-SOUNDKIT = { MAP_PING = 1, TELL_MESSAGE = 2, READY_CHECK = 3, RAID_WARNING = 4, IG_PLAYER_INVITE = 5 }
+SOUNDKIT = { MAP_PING = 1, TELL_MESSAGE = 2, READY_CHECK = 3, RAID_WARNING = 4, IG_PLAYER_INVITE = 5, ALARM_CLOCK_WARNING_3 = 6, UI_BNET_TOAST = 7 }
 PlaySound = function(kit) plays[#plays + 1] = kit return true end
 PlaySoundFile = function(file) plays[#plays + 1] = file return false end
 QuestDifficultyColors = {
@@ -94,6 +96,7 @@ C_PvP = { GetZonePVPInfo = function() return "contested" end }
 C_Map = { GetBestMapForUnit = function() return 1413 end }
 C_Spell = { GetSpellName = function() return "Stealth" end }
 UnitGUID = function() return "Player-1-AAA" end
+UnitFactionGroup = function() return "Horde", "Horde" end
 GetAchievementCriteriaInfoByID = function() return "", 0, false, 0, 0, "", 0, 0, "7" end
 InputUtil = { IsGamepadUIEnabled = function() return false end }
 local menus = {}
@@ -101,10 +104,42 @@ Menu = { ModifyMenu = function(tag, fn) menus[tag] = fn end }
 MenuUtil = { CreateContextMenu = function(anchor, generator) generator(anchor, stub("root")) end }
 
 local enemy = { exists = true, name = "Fetto", second = "Vandike", level = 31, guild = "Bad Guild", targeting = false }
-UnitExists = function(unit) return unit:find("nameplate") ~= nil and enemy.exists end
+local group = {}
+local function member(unit)
+  local index = unit:match("^party(%d)$")
+  return index and group[tonumber(index)]
+end
+UnitExists = function(unit)
+  if member(unit) then return true end
+  return unit:find("nameplate") ~= nil and enemy.exists
+end
 UnitIsPlayer = function() return true end
-UnitIsEnemy = function() return true end
-UnitName = function() return enemy.name, enemy.second end
+UnitIsEnemy = function(_, unit)
+  if member(unit) then return false end
+  if enemy.secret then return nil end
+  return not enemy.ally
+end
+UnitCanAttack = function(_, unit) if member(unit) then return false end return not enemy.ally end
+UnitName = function(unit)
+  local name = member(unit)
+  if name then return name:match("^(%S+) (.+)$") end
+  return enemy.name, enemy.second
+end
+IsInRaid = function() return false end
+GetNumGroupMembers = function() return #group > 0 and #group + 1 or 0 end
+StaticPopupDialogs = {}
+StaticPopup_Show = function(name, _, _, data)
+  local dialog = StaticPopupDialogs[name]
+  local box = stub("editbox")
+  box.text = "ninja"
+  local popup = stub("popup")
+  popup.editBox = box
+  popup.GetEditBox = function() return box end
+  if dialog.OnShow then dialog.OnShow(popup, data) end
+  box.text = "ninja"
+  dialog.OnAccept(popup, data)
+  return popup
+end
 UnitClass = function() return "Rogue", "ROGUE" end
 UnitLevel = function() return enemy.level end
 GetGuildInfo = function() return enemy.guild end
@@ -120,7 +155,10 @@ local function check(label, condition)
   if not condition then error("smoke failed: " .. label, 2) end
 end
 
+ICUDB = { version = 2, lists = { players = { bob = "Bob" }, guilds = { ["old guild"] = "Old Guild" } } }
 fire("ADDON_LOADED", "ICU")
+check("old lists migrated", ns.db.lists.players.bob.name == "Bob" and ns.db.lists.guilds["old guild"].name == "Old Guild")
+check("places has interest columns", ns.db.places.world.interestList == true)
 check("db ready", ns.db and ns.roster)
 
 fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
@@ -133,6 +171,7 @@ check("targeting sound", #plays == 2)
 check("list shows one row", #ns.List.Rows() == 1)
 
 ns.Menus.Toggle("guild", "Bad Guild")
+ns.Menus.Toggle("player", "Someone Else")
 check("guild marked", ns.roster:Get("Fetto Vandike").marked == "guild")
 ns.Menus.Open(ns.roster:Get("Fetto Vandike"), stub("anchor"))
 menus.MENU_UNIT_TARGET(nil, stub("root"), { unit = "nameplate1" })
@@ -155,9 +194,74 @@ fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
 fire("UNIT_SPELLCAST_SUCCEEDED", "nameplate1", "cast", 1784)
 fire("PARTY_KILL", "Player-1-AAA", "Player-2-BBB")
 
+enemy.ally, enemy.name = true, "Amigo"
+fire("NAME_PLATE_UNIT_ADDED", "nameplate3")
+check("unlisted ally ignored", ns.roster:Get("Amigo Vandike") == nil)
+ns.People.SetPlayer(ns.db.lists, "Amigo Vandike", "blacklist", "ninja")
+local before = #plays
+fire("NAME_PLATE_UNIT_ADDED", "nameplate3")
+check("listed ally tracked", ns.roster:Get("Amigo Vandike") and ns.roster:Get("Amigo Vandike").ally == true)
+check("ally appear sound", #plays == before + 1)
+enemy.targeting = true
+ticker()
+check("ally never targets", #plays == before + 1)
+enemy.ally, enemy.name, enemy.targeting = false, "Fetto", false
+
+check("two lists", #ns.List.All() == 2)
+check("main list rows", #ns.List.main:Rows() >= 1)
+ns.db.interestListSeparate = true
+ns.People.SetPlayer(ns.db.lists, "Amigo Vandike", "interest")
+enemy.ally, enemy.name = true, "Amigo"
+fire("NAME_PLATE_UNIT_ADDED", "nameplate3")
+ticker()
+check("ally of interest in the second list", #ns.List.interest:Rows() == 1)
+fire("PLAYER_REGEN_DISABLED"); combat = true
+ns.List.Refresh()
+combat = false; fire("PLAYER_REGEN_ENABLED")
+ns.db.interestListSeparate = false
+ns.List.Refresh()
+check("one list again", #ns.List.interest:Rows() == 0)
+enemy.ally, enemy.name = false, "Fetto"
+
+for i = 1, 5 do fire("NAME_PLATE_UNIT_REMOVED", "nameplate" .. i) end
+enemy.ally, enemy.name = true, "Novo"
+fire("NAME_PLATE_UNIT_ADDED", "nameplate6")
+check("unlisted ally not tracked", ns.roster:Get("Novo Vandike") == nil)
+ns.People.SetPlayer(ns.db.lists, "Novo Vandike", "blacklist")
+ns.Menus.Remark()
+ticker()
+check("ally listed while on screen shows up", ns.roster:Get("Novo Vandike") ~= nil)
+enemy.ally, enemy.secret, enemy.name = false, true, "Segredo"
+ns.People.SetPlayer(ns.db.lists, "Segredo Vandike", "blacklist")
+fire("NAME_PLATE_UNIT_ADDED", "nameplate7")
+check("secret reaction is not taken for an ally", ns.roster:Get("Segredo Vandike") == nil)
+enemy.secret, enemy.name = false, "Fetto"
+fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+check("enemy on the list before closing", #ns.List.main:Rows() >= 1)
+ns.List.main:Dismiss()
+check("closed list is empty", #ns.List.main:Rows() == 0)
+now = now + ns.db.timers.appearInterval + 1
+ticker()
+check("the list reopens when the same enemy alerts again", #ns.List.main:Rows() >= 1)
+check("interest list starts apart from the main list",
+  ICUList._point and ICUInterestList._point and ICUList._point[5] ~= ICUInterestList._point[5])
+
 SlashCmdList.ICU("demo")
-check("demo rows", #ns.List.Rows() == 7)
+check("demo rows", #ns.List.Rows() == 10)
 SlashCmdList.ICU("demo")
+ns.db.interestListSeparate = true
+SlashCmdList.ICU("demo")
+check("demo split", #ns.List.main:Rows() == 9 and #ns.List.interest:Rows() == 1)
+local function badge(list, kind, key)
+  for i, entry in ipairs(list:Rows()) do
+    if entry.key == key then return list:RowFrame(i).badges[kind].shown end
+  end
+end
+check("star on the main list", badge(ns.List.main, "interest", "Streamer Bom") == true)
+check("no star on the interest list", badge(ns.List.interest, "interest", "Curandeira Gentil") == false)
+check("ally badge", badge(ns.List.interest, "ally", "Curandeira Gentil") == true)
+SlashCmdList.ICU("demo")
+ns.db.interestListSeparate = false
 SlashCmdList.ICU("test red")
 SlashCmdList.ICU("test kill3")
 SlashCmdList.ICU("sounds")
@@ -169,6 +273,12 @@ for id, page in pairs(ns.Config.pages) do
   local frame = stub(id)
   page.build(frame)
   if frame.Refresh then frame:Refresh() end
+end
+do
+  local frame = stub("lists")
+  ns.Config.pages.lists.build(frame)
+  check("lists page has three sections", frame.sections == 3)
+  frame:Refresh()
 end
 ns.List.ShowDemo(true)
 ns.List.ApplyLayout()
@@ -206,6 +316,26 @@ for id, page in pairs(ns.Config.pages) do
 end
 ns.Menus.Open({ key = "Fetto Vandike", guild = "Bad Guild" }, stub("anchor"))
 ns.List.ShowTooltip({ key = "Fetto Vandike", class = "ROGUE", level = 31, category = "orange", targeting = true }, stub("owner"))
+ns.People.SetPlayer(ns.db.lists, "Fetto Vandike", "blacklist", "ninja")
+ns.List.ShowTooltip({ key = "Fetto Vandike", class = "ROGUE", level = 31, category = "orange", marked = "player", ally = true }, stub("owner"))
+ns.Menus.AskReason("player", "Fetto Vandike", "blacklist")
+check("reason saved", ns.People.Player(ns.db.lists, "Fetto Vandike").reason == "ninja")
+check("still on the blacklist", ns.People.Player(ns.db.lists, "Fetto Vandike").list == "blacklist")
+fire("PLAYER_ENTERING_WORLD", true, false)
+group = { "Amigo Vandike" }
+fire("GROUP_ROSTER_UPDATE")
+check("no card while the group loads after login", ns.GroupCard.Count() == 0)
+timer()
+group = { "Amigo Vandike", "Fetto Vandike" }
+fire("GROUP_ROSTER_UPDATE")
+check("group card shown", ns.GroupCard.Count() == 1)
+fire("GROUP_ROSTER_UPDATE")
+check("no second card for the same member", ns.GroupCard.Count() == 1)
+group = {}
+fire("GROUP_ROSTER_UPDATE")
+SlashCmdList.ICU("card")
+SlashCmdList.ICU("test interestAlly")
+menus.MENU_UNIT_PARTY(nil, stub("root"), { unit = "party1" })
 
 print = _G.io.write
 io.write("smoke ok\n")

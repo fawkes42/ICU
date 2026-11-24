@@ -6,9 +6,27 @@ ns.Alerts = Alerts
 local NAMED_KILLS = 5
 
 function Alerts.AppearCase(entry)
-  if entry.marked == "player" then return "blacklistPlayer" end
+  if entry.marked == "player" then return entry.ally and "blacklistAlly" or "blacklistPlayer" end
   if entry.marked == "guild" then return "blacklistGuild" end
+  if entry.marked == "interest" then return entry.ally and "interestAlly" or "interestEnemy" end
   return entry.category or "yellow"
+end
+
+local INTEREST_PLACE_KEYS = { sound = "interestSound", list = "interestList" }
+
+function Alerts.PlaceKey(entry, what)
+  if entry.marked == "interest" then return INTEREST_PLACE_KEYS[what] or what end
+  return what
+end
+
+-- before and members are sets { [id] = key }; returns the keys that were not there before.
+function Alerts.Joined(before, members)
+  local joined = {}
+  for id, key in pairs(members) do
+    if not before[id] then joined[#joined + 1] = key end
+  end
+  table.sort(joined)
+  return joined
 end
 
 local Cooldowns = {}
@@ -24,6 +42,10 @@ function Cooldowns:Ready(kind, key, now, interval)
   if last and now - last < interval then return false end
   self.last[id] = now
   return true
+end
+
+function Cooldowns:Touch(kind, key, now)
+  self.last[kind .. "\0" .. key] = now
 end
 
 function Alerts.ZoneAllows(zone, what, places)

@@ -24,13 +24,21 @@ local function isStealthSpell(spellID)
   return name ~= nil and STEALTH_NAMES[name] == true
 end
 
-function Scanner.InfoFromUnit(unit)
+-- Allies only count when they are on one of the lists; anyone = true returns every player
+-- (the right-click menu needs allies that are not listed yet).
+function Scanner.InfoFromUnit(unit, anyone)
   if not ns.Readable(UnitExists(unit)) then return nil end
   if not ns.Readable(UnitIsPlayer(unit)) then return nil end
-  if not ns.Readable(UnitIsEnemy("player", unit)) then return nil end
+  -- A secret reaction says nothing about the side, so the unit is left out.
+  local enemy = ns.Readable(UnitIsEnemy("player", unit))
+  if enemy == nil then return nil end
+  local ally = not enemy
   local name, second = UnitName(unit)
   local key = ns.Names.Key(ns.Readable(name), ns.Readable(second))
   if not key then return nil end
+  local guild = ns.Readable((GetGuildInfo(unit)))
+  local marked = ns.People.Mark(ns.db.lists, key, guild, ally)
+  if ally and not marked and not anyone then return nil end
 
   local _, class = UnitClass(unit)
   local level = ns.Readable(UnitLevel(unit))
@@ -38,14 +46,6 @@ function Scanner.InfoFromUnit(unit)
   if level then
     local color = level ~= -1 and GetQuestDifficultyColor(level) or nil
     category = ns.Difficulty.Category(level, color, QuestDifficultyColors)
-  end
-  local guild = ns.Readable((GetGuildInfo(unit)))
-
-  local marked
-  if ns.db.lists.players[ns.Names.Fold(key)] then
-    marked = "player"
-  elseif guild and ns.db.lists.guilds[ns.Names.Fold(guild)] then
-    marked = "guild"
   end
 
   return {
@@ -55,11 +55,14 @@ function Scanner.InfoFromUnit(unit)
     category = category,
     guild = guild,
     marked = marked,
+    ally = ally,
+    hostile = ns.Readable(UnitCanAttack("player", unit)) and true or false,
   }
 end
 
 local function checkTargeting(unit, entry, now)
-  if not ns.Zone.Allows("targeting") then
+  if entry.ally then return end
+  if not ns.Zone.AllowsFor(entry, "targeting") then
     ns.roster:SetTargeting(entry.key, false)
     return
   end
@@ -75,17 +78,23 @@ local function process(unit, now)
   local info = Scanner.InfoFromUnit(unit)
   if not info then return nil end
   local entry, isNew = ns.roster:Seen(info, now)
-  if cooldowns:Ready("appear", entry.id, now, ns.db.timers.appearInterval) and ns.Zone.Allows("sound") then
-    ns.Audio.PlayCase(ns.Alerts.AppearCase(entry))
+  if cooldowns:Ready("appear", entry.id, now, ns.db.timers.appearInterval) then
+    if ns.Zone.AllowsFor(entry, "sound") then ns.Audio.PlayCase(ns.Alerts.AppearCase(entry)) end
+    ns.Fire("APPEAR_ALERT", entry)
   end
   checkTargeting(unit, entry, now)
   if isNew then ns.Fire("ROSTER_CHANGED") end
   return entry
 end
 
+-- Every player plate is kept (false = not on the list yet), so an ally added to a list
+-- while his plate is already up shows on the next tick.
 local function tick()
   local now = GetTime()
-  for unit in pairs(plateKeys) do process(unit, now) end
+  for unit in pairs(plateKeys) do
+    local entry = process(unit, now)
+    plateKeys[unit] = entry and entry.key or false
+  end
   ns.roster:Tick(now)
   ns.Fire("ROSTER_CHANGED")
 end
@@ -101,22 +110,23 @@ local function onStealthCast(unit, spellID, now)
     key = info and info.key
   end
   local entry = key and ns.roster:Get(key)
-  if not entry then return end
+  if not entry or entry.ally then return end
   ns.roster:SetStealth(entry.key, now)
-  if ns.Zone.Allows("sound") then ns.Audio.PlayCase("stealth") end
+  if ns.Zone.AllowsFor(entry, "sound") then ns.Audio.PlayCase("stealth") end
   ns.Fire("ROSTER_CHANGED")
 end
 
 ns.On("ICU_READY", function()
   ns.roster = ns.Roster.New(ns.db.timers)
   cooldowns = ns.Alerts.NewCooldowns()
+  ns.cooldowns = cooldowns
   C_Timer.NewTicker(1, tick)
 end)
 
 ns.On("NAME_PLATE_UNIT_ADDED", function(unit)
   if not ns.roster then return end
   local entry = process(unit, GetTime())
-  plateKeys[unit] = entry and entry.key or nil
+  plateKeys[unit] = entry and entry.key or false
 end)
 
 ns.On("NAME_PLATE_UNIT_REMOVED", function(unit)

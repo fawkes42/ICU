@@ -26,9 +26,21 @@ ns.Config.AddPage("alerts", "Alerts", function(page)
   local special = layout:Card(L["Special"])
   addCase(special, "blacklistPlayer", L["Blacklisted player"], nil, pickers)
   addCase(special, "blacklistGuild", L["Blacklisted guild"], nil, pickers)
+  addCase(special, "blacklistAlly", L["Blacklisted ally"], nil, pickers)
+  addCase(special, "interestAlly", L["Interest: ally"], nil, pickers)
+  addCase(special, "interestEnemy", L["Interest: enemy"], nil, pickers)
   addCase(special, "targeting", L["Targeting you"], nil, pickers)
   addCase(special, "stealth", L["Went into stealth"], nil, pickers)
   special:Done()
+
+  local group = layout:Card(L["Group"])
+  local checks = {}
+  checks[1] = ns.Config.Check(group:Row(), 0, L["Card when someone from your lists joins your group"],
+    function() return ns.db.groupCard end, function(on) ns.db.groupCard = on end)
+  local groupHelp = group:Row(40)
+  ns.Config.Text(groupHelp, L["The sound and the chat line always play; this only turns the card off. /icu card shows a sample."],
+    0, group.width, ns.Config.COLOR.muted)
+  group:Done()
 
   local volume = layout:Card(L["Volume"])
   local row = volume:Row()
@@ -49,6 +61,7 @@ ns.Config.AddPage("alerts", "Alerts", function(page)
 
   function page:Refresh()
     for _, picker in ipairs(pickers) do picker:GenerateMenu() end
+    for _, check in ipairs(checks) do check:Refresh() end
     channel:GenerateMenu()
   end
 end)

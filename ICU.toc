@@ -9,6 +9,7 @@ Locales/ptBR.lua
 Logic/Secret.lua
 Logic/Names.lua
 Logic/Difficulty.lua
+Logic/People.lua
 Logic/Roster.lua
 Logic/Alerts.lua
 Logic/DB.lua
@@ -24,6 +25,7 @@ UI/Demo.lua
 UI/ClickLayer.lua
 UI/Menus.lua
 Features/KillingBlow.lua
+Features/GroupCard.lua
 UI/Config/Window.lua
 UI/Config/AlertsPage.lua
 UI/Config/ListsPage.lua

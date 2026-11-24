@@ -23,6 +23,11 @@ ns.Config.AddPage("timers", "List & timers", function(page)
     ns.db.listScale = math.max(50, math.min(200, value))
     ns.List.ApplyLayout()
   end, 50, "%", inputs)
+  local separate = ns.Config.Check(list:Row(), 0, L["Separate interest list"],
+    function() return ns.db.interestListSeparate end, function(on)
+      ns.db.interestListSeparate = on
+      ns.List.ApplyLayout()
+    end)
   local demoRow = list:Row(44)
   local demo = ns.Config.Button(demoRow, L["Show sample list"], 200, function()
     ns.List.ShowDemo(not ns.List.IsDemo())
@@ -47,6 +52,7 @@ ns.Config.AddPage("timers", "List & timers", function(page)
   timers:Done()
 
   function page:Refresh()
+    separate:Refresh()
     for _, input in ipairs(inputs) do input:Refresh() end
   end
 end)

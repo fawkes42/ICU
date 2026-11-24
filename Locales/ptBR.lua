@@ -14,24 +14,50 @@ ns.Locales.ptBR = {
 
   -- Enemy list
   ["Enemies (%d)"] = "Inimigos (%d)",
+  ["Interest (%d)"] = "Interesse (%d)",
   ["+%d easier"] = "+%d mais fáceis",
   ["Sorted: most dangerous first"] = "Ordem: mais perigosos primeiro",
   ["Sorted: easiest first"] = "Ordem: mais fáceis primeiro",
   ["Lock position and size"] = "Travar posição e tamanho",
   ["Unlock to move and resize"] = "Destravar para mover e redimensionar",
   ["unlocked: drag to move"] = "destravada: arraste para mover",
-  ["Hide until a new enemy shows up"] = "Esconder até aparecer um inimigo novo",
+  ["Hide until someone shows up or alerts again"] = "Esconder até alguém aparecer ou avisar de novo",
   ["Level %s"] = "Level %s",
   ["Not seen for a while"] = "Sumiu faz um tempo",
   ["Arrived during combat: cannot be clicked until combat ends"] =
     "Chegou durante o combate: só dá para clicar quando o combate acabar",
-  ["Left click: target · Right click: blacklist"] = "Clique esquerdo: alvo · Clique direito: lista negra",
+  ["Left click: target · Right click: lists"] = "Clique esquerdo: alvo · Clique direito: listas",
+  ["Ally"] = "Aliado",
+  ["Interest"] = "Interesse",
 
   -- Menus
   ["Add to blacklist"] = "Adicionar à lista negra",
-  ["Remove from blacklist"] = "Remover da lista negra",
   ["Add guild <%s> to blacklist"] = "Adicionar a guilda <%s> à lista negra",
   ["Remove guild <%s> from blacklist"] = "Remover a guilda <%s> da lista negra",
+  ["Add to interest"] = "Adicionar ao interesse",
+  ["Blacklisted ally"] = "Aliado na lista negra",
+  ["Interest: ally"] = "Interesse: aliado",
+  ["Enemies and blacklist"] = "Inimigos e lista negra",
+  ["Interest: enemy"] = "Interesse: inimigo",
+  ["Group"] = "Grupo",
+  ["Card when someone from your lists joins your group"] = "Cartão quando alguém das suas listas entra no grupo",
+  ["The sound and the chat line always play; this only turns the card off. /icu card shows a sample."] =
+    "O som e a linha no chat sempre tocam; isto só desliga o cartão. /icu card mostra um exemplo.",
+  ["Lists"] = "Listas",
+  ["Blacklisted players"] = "Jogadores na lista negra",
+  ["Blacklisted guilds"] = "Guildas na lista negra",
+  ["No player on the interest list yet."] = "Nenhum jogador no interesse ainda.",
+  ["People you want to know about, with an optional reason. You can also right click a row of the list or anyone's portrait."] =
+    "Pessoas que você quer ter em vista, com motivo opcional. Também dá para clicar com o botão direito numa linha da lista ou no retrato de qualquer um.",
+  ["Reason"] = "Motivo",
+  ["Separate interest list"] = "Lista de interesse separada",
+  ["Remove from lists"] = "Remover das listas",
+  ["Edit reason"] = "Editar motivo",
+  ["Reason (optional): %s"] = "Motivo (opcional): %s",
+  ["joined your group"] = "entrou no seu grupo",
+  ["%s (interest) joined your group"] = "%s (interesse) entrou no seu grupo",
+  ["%s (blacklist) joined your group"] = "%s (lista negra) entrou no seu grupo",
+  ["Rolled need on mail as a mage"] = "Deu need em malha sendo mago",
 
   -- Killing blow texts (defaults)
   ["Killing Blow!"] = "Golpe Fatal!",
@@ -45,7 +71,6 @@ ns.Locales.ptBR = {
   ["Language"] = "Idioma",
   ["Reload"] = "Recarregar",
   ["Alerts"] = "Avisos",
-  ["Blacklists"] = "Listas negras",
   ["My sounds"] = "Meus sons",
   ["Places"] = "Lugares",
   ["List & timers"] = "Lista e tempos",
@@ -73,10 +98,6 @@ ns.Locales.ptBR = {
   ["The volume slider (Options > Audio) that controls ICU. Master follows only the master volume, so ICU plays even with game effects turned down."] =
     "O controle de volume (Opções > Áudio) que manda no ICU. Master segue só o volume geral, então o ICU toca mesmo com os efeitos do jogo baixos.",
 
-  ["Players and guilds you always want to hear about. You can also right click a row of the list, or an enemy's portrait."] =
-    "Jogadores e guildas de quem você sempre quer saber. Também dá para usar o clique direito numa linha da lista ou no retrato de um inimigo.",
-  ["Players"] = "Jogadores",
-  ["Guilds"] = "Guildas",
   ["first name and surname"] = "nome e sobrenome",
   ["guild name"] = "nome da guilda",
   ["No player on the blacklist yet."] = "Nenhum jogador na lista negra ainda.",

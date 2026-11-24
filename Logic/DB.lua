@@ -3,10 +3,10 @@ local _, ns = ...
 local DB = {}
 ns.DB = DB
 
-local VERSION = 2
+local VERSION = 3
 
 local function quiet()
-  return { sound = false, list = false, targeting = false }
+  return { sound = false, list = false, targeting = false, interestSound = false, interestList = false }
 end
 
 DB.Defaults = {
@@ -22,6 +22,10 @@ DB.Defaults = {
   listScale = 100,
   listWidth = 260,
   listLocked = false,
+  interestListSeparate = false,
+  interestListWidth = 260,
+  interestListLocked = false,
+  groupCard = true,
   sameKillText = false,
   killMode = "streak",
   killPairs = 1,
@@ -47,11 +51,11 @@ DB.Defaults = {
   channel = "Master",
   killText = true,
   places = {
-    world = { sound = true, list = true, targeting = true },
+    world = { sound = true, list = true, targeting = true, interestSound = true, interestList = true },
     city = quiet(),
     sanctuary = quiet(),
     instance = quiet(),
-    battleground = { sound = false, list = true, targeting = true },
+    battleground = { sound = false, list = true, targeting = true, interestSound = false, interestList = true },
   },
   sounds = {
     grey = "none",
@@ -61,6 +65,9 @@ DB.Defaults = {
     red = "game:raidwarning",
     blacklistPlayer = "game:alarm",
     blacklistGuild = "game:alarm",
+    blacklistAlly = "game:alarm",
+    interestAlly = "game:toast",
+    interestEnemy = "game:tell",
     targeting = "game:invite",
     stealth = "game:toast",
     kill1 = "game:raidwarning",
@@ -91,9 +98,20 @@ local function fill(target, defaults)
   end
 end
 
+-- Up to v2 a list entry was just the display name.
+local function migrateLists(lists)
+  for id, entry in pairs(lists.players) do
+    if type(entry) == "string" then lists.players[id] = { name = entry, list = "blacklist" } end
+  end
+  for id, entry in pairs(lists.guilds) do
+    if type(entry) == "string" then lists.guilds[id] = { name = entry } end
+  end
+end
+
 function DB.Prepare(saved)
   local db = type(saved) == "table" and saved or {}
   fill(db, DB.Defaults)
+  migrateLists(db.lists)
   db.version = VERSION
   return db
 end

@@ -2,7 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 local CASES = {
-  "grey", "green", "yellow", "orange", "red", "blacklistPlayer", "blacklistGuild", "targeting", "stealth",
+  "grey", "green", "yellow", "orange", "red", "blacklistPlayer", "blacklistGuild", "blacklistAlly",
+  "interestAlly", "interestEnemy", "targeting", "stealth",
   "kill1", "kill2", "kill3", "kill4", "kill5", "killMulti",
 }
 

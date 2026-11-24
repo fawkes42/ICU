@@ -4,8 +4,9 @@ local ClickLayer = {}
 ns.ClickLayer = ClickLayer
 
 local container
-local buttons = {}
+local buttonsByList = {}
 local pending = false
+local syncList
 
 local function onMouseUp(self, mouseButton)
   if mouseButton == "RightButton" and self.entry then
@@ -13,7 +14,7 @@ local function onMouseUp(self, mouseButton)
   end
 end
 
-local function newButton(index)
+local function newButton(buttons, index)
   local button = CreateFrame("Button", nil, container, "SecureActionButtonTemplate")
   button:RegisterForClicks("AnyDown", "AnyUp")
   button:SetAttribute("type1", "macro")
@@ -36,12 +37,18 @@ function ClickLayer.Sync()
     return
   end
   pending = false
+  for _, list in ipairs(ns.List.All()) do
+    buttonsByList[list] = buttonsByList[list] or {}
+    syncList(list, buttonsByList[list])
+  end
+end
 
-  local entries = ns.List.IsDemo() and {} or ns.List.Rows()
+syncList = function(list, buttons)
+  local entries = list:IsDemo() and {} or list:Rows()
   local uiScale = UIParent:GetEffectiveScale()
   for index, entry in ipairs(entries) do
-    local row = ns.List.RowFrame(index)
-    local button = buttons[index] or newButton(index)
+    local row = list:RowFrame(index)
+    local button = buttons[index] or newButton(buttons, index)
     if entry.locked or not row or not row:IsVisible() or not row.bar:GetLeft() then
       button:Hide()
     else
